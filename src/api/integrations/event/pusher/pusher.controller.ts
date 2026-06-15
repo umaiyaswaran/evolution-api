@@ -66,9 +66,13 @@ export class PusherController extends EventController implements EventController
     });
   }
   override async set(instanceName: string, data: EventDto): Promise<wa.LocalPusher> {
+    if (!data.pusher) {
+      data.pusher = { enabled: false, events: [] };
+    }
+
     if (!data.pusher?.enabled) {
       data.pusher.events = [];
-    } else if (data.pusher.events.length === 0) {
+    } else if (!Array.isArray(data.pusher.events) || data.pusher.events.length === 0) {
       data.pusher.events = EventController.events;
     }
     const instance = await this.prisma.pusher.upsert({

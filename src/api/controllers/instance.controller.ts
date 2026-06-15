@@ -300,8 +300,13 @@ export class InstanceController {
         },
       };
     } catch (error) {
-      this.waMonitor.deleteInstance(instanceData.instanceName);
       this.logger.error(isArray(error.message) ? error.message[0] : error.message);
+      // Only remove the instance from the monitor if it was registered during this
+      // createInstance call. Pre-existing instances (e.g. after logout) must not be
+      // deleted just because a transient error occurred while setting up event handlers.
+      if (this.waMonitor.waInstances[instanceData.instanceName]?.instanceId === instanceData.instanceId) {
+        this.waMonitor.deleteInstance(instanceData.instanceName);
+      }
       throw new BadRequestException(isArray(error.message) ? error.message[0] : error.message);
     }
   }

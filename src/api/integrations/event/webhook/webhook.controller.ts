@@ -22,10 +22,14 @@ export class WebhookController extends EventController implements EventControlle
     //   throw new BadRequestException('Invalid "url" property');
     // }
 
+    if (!data.webhook) {
+      data.webhook = { enabled: false, events: [] };
+    }
+
     if (!data.webhook?.enabled) {
       data.webhook.events = [];
     } else {
-      if (0 === data.webhook.events.length) {
+      if (!Array.isArray(data.webhook.events) || data.webhook.events.length === 0) {
         data.webhook.events = EventController.events;
       }
     }

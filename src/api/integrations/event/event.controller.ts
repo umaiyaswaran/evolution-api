@@ -89,10 +89,14 @@ export class EventController {
       return;
     }
 
+    if (!data[this.name]) {
+      data[this.name] = { enabled: false, events: [] };
+    }
+
     if (!data[this.name]?.enabled) {
       data[this.name].events = [];
     } else {
-      if (0 === data[this.name].events.length) {
+      if (!Array.isArray(data[this.name].events) || data[this.name].events.length === 0) {
         data[this.name].events = EventController.events;
       }
     }
